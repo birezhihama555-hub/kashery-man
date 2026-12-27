@@ -2,78 +2,66 @@
 <html lang="ckb" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>کاشێری من</title>
+<title>کاشێری من - سیستەمی POS</title>
 <style>
-:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f6fa;--white:#fff;--ink:#172b4d;--muted:#6b7b8c;--green:#138a55;--red:#c0392b;--line:#e4eaf0;--gold:#f0ad36}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:var(--blue);color:white;font-weight:700}.app{max-width:1100px;margin:auto;padding:14px}.top{background:linear-gradient(130deg,#102a43,#1769aa);color:white;padding:20px;border-radius:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{font-size:23px;margin:0 0 5px}.top p{margin:0;color:#dbeafe;font-size:13px}.status{font-size:12px;background:#ffffff20;padding:8px 11px;border-radius:30px;white-space:nowrap}.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.tabs button{background:white;color:var(--ink);border:1px solid var(--line);white-space:nowrap}.tabs button.active{background:var(--navy);color:white}.page{display:none}.page.active{display:block}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #102a4308}.panel h2{font-size:18px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:8px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field select,.search{width:100%;border:1px solid #d7e0e8;border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}.primary{background:var(--blue)}.green{background:var(--green)}.gray{background:#eaf0f5;color:var(--ink)}.danger{background:#fff0ef;color:var(--red)}.smallbtn{padding:7px 10px;font-size:12px;border-radius:9px}.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.product{border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:7px}.product b{font-size:14px}.product span{font-size:12px;color:var(--muted)}.product button{width:100%;padding:9px}.cartline{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}.cartline:last-child{border:0}.qty{display:flex;align-items:center;gap:7px}.qty button{padding:4px 9px}.total{font-size:20px;font-weight:800;margin:14px 0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:right;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#f8fafc}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap}.notice{background:#fff8e8;border:1px solid #f7dfad;color:#805500;padding:11px;border-radius:12px;font-size:12px;margin-bottom:12px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}.hidden{display:none!important}
-@media(max-width:650px){.app{padding:10px}.top{padding:16px}.top h1{font-size:20px}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:18px}.row.mobile-stack{flex-direction:column;align-items:stretch}.product-grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
-@media print{body{background:white}.top,.tabs,.no-print,.footer{display:none!important}.app{max-width:none;padding:0}.panel{border:0;box-shadow:none}.receipt-only{display:block!important}}
-</style>
-</head>
-<body>
-<div class="app">
-<header class="top"><div><h1>🛒 کاشێری من</h1><p id="shopSubtitle">سیستەمی بەڕێوەبردنی مارکێت</p></div><div class="status">● ئۆفلاین ـ ئامادەی کار</div></header>
-<nav class="tabs no-print">
-<button class="active" data-page="home">▦ سەرەکی</button><button data-page="sales">🛍 فرۆشتن</button><button data-page="stock">📦 کاڵا و کۆگا</button><button data-page="reports">📊 ڕاپۆرت</button><button data-page="settings">⚙ ڕێکخستن</button>
-</nav>
-<section id="home" class="page active">
-<div class="panel"><h2>بەخێربێیت 👋</h2><div class="muted">سیستەمێکی سادە بۆ فرۆشتن و کۆگای مارکێتەکەت.</div><div class="actions no-print" style="margin-top:13px"><button onclick="go('sales')">＋ دەستپێکردنی فرۆشتن</button><button class="gray" onclick="go('stock')">＋ زیادکردنی کاڵا</button></div></div>
-<div class="stats"><div class="stat"><small>فرۆشتنی ئەمڕۆ</small><strong id="todaySales">0 د.ع</strong></div><div class="stat"><small>ژمارەی مامەڵەکان</small><strong id="todayCount">0</strong></div><div class="stat"><small>کۆی کاڵاکان</small><strong id="productCount">0</strong></div><div class="stat"><small>کاڵای کەمبوو</small><strong id="lowCount">0</strong></div></div>
-<div class="panel"><h2>دوایین فرۆشتنەکان</h2><div id="recentSales" class="empty">هێشتا هیچ فرۆشتنێک تۆمار نەکراوە.</div></div>
-</section>
-<section id="sales" class="page">
-<div class="panel"><h2>فرۆشتنی نوێ</h2><div class="notice">بارکۆدسکەنەرەکەت بە USB یان Bluetooth پەیوەست بکە و بارکۆدەکە لە خانەکەدا بخوێنەوە؛ یان ناوی کاڵا بگەڕێ.</div>
-<div class="field"><label>بارکۆد یان ناوی کاڵا</label><input id="saleSearch" class="search" placeholder="بارکۆد بخوێنەوە یان ناو بنووسە..." autocomplete="off"></div><div id="saleProducts" class="product-grid"></div></div>
-<div class="panel"><h2>🧺 سەبەتەی کڕین</h2><div id="cartItems" class="empty">هیچ کاڵایەک زیاد نەکراوە.</div><div class="total">کۆی گشتی: <span id="cartTotal">0</span> د.ع</div><div class="actions no-print"><button class="green" onclick="checkout()">تەواوکردنی فرۆشتن</button><button class="gray" onclick="clearCart()">پاککردنەوەی سەبەتە</button></div></div>
-</section>
-<section id="stock" class="page">
-<div class="panel"><h2>＋ زیادکردنی کاڵای نوێ</h2><div class="row mobile-stack"><div class="field"><label>ناوی کاڵا</label><input id="pName" placeholder="بۆ نموونە: ئاوی معدنی"></div><div class="field"><label>بارکۆد</label><input id="pBarcode" placeholder="بارکۆد (ئارەزوومەندانە)"></div></div><div class="row mobile-stack"><div class="field"><label>نرخی فرۆشتن (د.ع)</label><input id="pPrice" type="number" min="0" placeholder="0"></div><div class="field"><label>بڕی کۆگا</label><input id="pQty" type="number" min="0" placeholder="0"></div></div><button onclick="saveProduct()">خەزنکردنی کاڵا</button><button class="gray" onclick="resetProductForm()">پاککردنەوە</button></div>
-<div class="panel"><h2>لیستی کاڵاکان</h2><input id="stockSearch" class="search" placeholder="گەڕان بە ناو یان بارکۆد..." oninput="renderStock()"><div class="tablewrap"><table><thead><tr><th>ناوی کاڵا</th><th>بارکۆد</th><th>نرخ</th><th>بڕ</th><th>کردار</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
-</section>
-<section id="reports" class="page">
-<div class="stats"><div class="stat"><small>کۆی فرۆشتن</small><strong id="allSales">0 د.ع</strong></div><div class="stat"><small>ژمارەی فرۆشتن</small><strong id="allCount">0</strong></div></div>
-<div class="panel"><h2>هەموو فرۆشتنەکان</h2><div class="tablewrap"><table><thead><tr><th>ژمارە</th><th>کات</th><th>کاڵاکان</th><th>کۆی پارە</th><th>کردار</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
-</section>
-<section id="settings" class="page">
-<div class="panel"><h2>⚙ ڕێکخستن</h2><div class="field"><label>ناوی فرۆشگا</label><input id="shopName" placeholder="ناوی سوپەرمارکێت"></div><button onclick="saveSettings()">خەزنکردن</button></div>
-<div class="panel"><h2>پاراستنی داتا</h2><p class="muted">داتاکانت لەسەر ئەم مۆبایلە خەزن دەبن. بۆ گواستنەوەیان بۆ ئامێرێکی تر، پاشەکەوتیان بکە.</p><div class="actions"><button onclick="backup()">داگرتنی پاشەکەوت</button><button class="gray" onclick="document.getElementById('restoreFile').click()">گەڕاندنەوەی پاشەکەوت</button><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"><button class="danger" onclick="wipe()">سڕینەوەی هەموو داتا</button></div></div>
-<div class="notice">ئەم وەشانە ئۆفلاینە. هاوکاتکردنی ئۆنلاین لە نێوان چەند مۆبایلێکدا هێشتا چالاک نەکراوە.</div>
-</section>
-<div class="footer">کاشێری من ـ وەشانی ئۆفلاین</div>
-</div>
-<script>
-const KEY='kashery_man_v2';
-let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[],"shop":"مارکێتی من"}');
-let cart=[], editId=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
-function money(n){return Math.round(Number(n)||0).toLocaleString('en-US')}
-function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='sales')renderSaleProducts()}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.page));
-function renderAll(){renderHome();renderStock();renderReports();document.getElementById('shopName').value=db.shop||'';document.getElementById('shopSubtitle').textContent=db.shop||'سیستەمی بەڕێوەبردنی مارکێت';}
-function renderHome(){let today=new Date().toDateString(),s=db.sales.filter(x=>new Date(x.date).toDateString()===today);document.getElementById('todaySales').textContent=money(s.reduce((a,b)=>a+b.total,0))+' د.ع';document.getElementById('todayCount').textContent=s.length;document.getElementById('productCount').textContent=db.products.length;document.getElementById('lowCount').textContent=db.products.filter(p=>p.qty<=5).length;let el=document.getElementById('recentSales');el.innerHTML=s.length?'<div class="tablewrap"><table><tr><th>کات</th><th>کۆی پارە</th></tr>'+s.slice(-5).reverse().map(x=>`<tr><td>${new Date(x.date).toLocaleTimeString('ckb-IQ',{hour:'2-digit',minute:'2-digit'})}</td><td>${money(x.total)} د.ع</td></tr>`).join('')+'</table></div>':'<div class="empty">هێشتا هیچ فرۆشتنێک تۆمار نەکراوە.</div>'}
-function renderStock(){let q=(document.getElementById('stockSearch')?.value||'').toLowerCase();let rows=db.products.filter(p=>(p.name+' '+p.barcode).toLowerCase().includes(q));document.getElementById('stockRows').innerHTML=rows.length?rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.barcode||'—')}</td><td>${money(p.price)}</td><td>${p.qty}</td><td><div class="actions"><button class="smallbtn gray" onclick="editProduct('${p.id}')">گۆڕین</button><button class="smallbtn danger" onclick="delProduct('${p.id}')">سڕینەوە</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">هیچ کاڵایەک نییە.</td></tr>'}
-function renderSaleProducts(){let q=(document.getElementById('saleSearch').value||'').trim().toLowerCase();let list=db.products.filter(p=>(p.name+' '+(p.barcode||'')).toLowerCase().includes(q)&&p.qty>0);document.getElementById('saleProducts').innerHTML=list.slice(0,30).map(p=>`<div class="product"><b>${esc(p.name)}</b><span>${money(p.price)} د.ع · ماوە: ${p.qty}</span><button onclick="addCart('${p.id}')">＋ زیادکردن</button></div>`).join('')||'<div class="empty">کاڵا نەدۆزرایەوە یان لە کۆگا نەماوە.</div>'}
-document.getElementById('saleSearch').addEventListener('input',renderSaleProducts);
-document.getElementById('saleSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){let code=e.target.value.trim();let p=db.products.find(x=>x.barcode===code);if(p&&p.qty>0){addCart(p.id);e.target.value='';renderSaleProducts()}}});
-function saveProduct(){let name=document.getElementById('pName').value.trim(),barcode=document.getElementById('pBarcode').value.trim(),price=Number(document.getElementById('pPrice').value),qty=Number(document.getElementById('pQty').value);if(!name||price<0||!Number.isFinite(price)||qty<0||!Number.isFinite(qty)){alert('تکایە ناو، نرخ و بڕ بە دروستی پڕبکەرەوە.');return}if(db.products.some(p=>p.barcode&&barcode&&p.barcode===barcode&&p.id!==editId)){alert('ئەم بارکۆدە پێشتر بەکارهاتووە.');return}if(editId){let p=db.products.find(x=>x.id===editId);Object.assign(p,{name,barcode,price,qty})}else db.products.push({id:crypto.randomUUID(),name,barcode,price,qty});resetProductForm();save();alert('کاڵاکە خەزن کرا.')}
-function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;editId=id;document.getElementById('pName').value=p.name;document.getElementById('pBarcode').value=p.barcode||'';document.getElementById('pPrice').value=p.price;document.getElementById('pQty').value=p.qty;window.scrollTo({top:0,behavior:'smooth'})}
-function resetProductForm(){editId=null;['pName','pBarcode','pPrice','pQty'].forEach(id=>document.getElementById(id).value='')}
-function delProduct(id){if(confirm('دڵنیایت لە سڕینەوەی ئەم کاڵایە؟')){db.products=db.products.filter(p=>p.id!==id);save()}}
-function addCart(id){let p=db.products.find(x=>x.id===id);if(!p||p.qty<=0)return;let c=cart.find(x=>x.id===id);if(c){if(c.qty>=p.qty){alert('بڕی بەردەست لە کۆگا ئەوەندە نییە.');return}c.qty++}else cart.push({id,qty:1});renderCart()}
-function changeQty(id,d){let c=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!c)return;c.qty+=d;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);else if(c.qty>p.qty){c.qty=p.qty;alert('بڕی بەردەست لە کۆگا ئەوەندەیە.')}renderCart()}
-function renderCart(){let el=document.getElementById('cartItems');el.innerHTML=cart.length?cart.map(c=>{let p=db.products.find(x=>x.id===c.id);return `<div class="cartline"><div><b>${esc(p.name)}</b><br><span class="muted">${money(p.price)} د.ع</span></div><div class="qty"><button class="smallbtn gray" onclick="changeQty('${p.id}',-1)">−</button>${c.qty}<button class="smallbtn gray" onclick="changeQty('${p.id}',1)">＋</button></div><b>${money(p.price*c.qty)}</b></div>`}).join(''):'<div class="empty">هیچ کاڵایەک زیاد نەکراوە.</div>';document.getElementById('cartTotal').textContent=money(cart.reduce((s,c)=>s+db.products.find(p=>p.id===c.id).price*c.qty,0))}
-function clearCart(){cart=[];renderCart()}
-function checkout(){if(!cart.length){alert('سەبەتە بەتاڵە.');return}for(let c of cart){let p=db.products.find(x=>x.id===c.id);if(!p||p.qty<c.qty){alert('بڕی کاڵا لە کۆگا بەس نییە.');return}}let items=cart.map(c=>{let p=db.products.find(x=>x.id===c.id);p.qty-=c.qty;return {name:p.name,price:p.price,qty:c.qty}}),total=items.reduce((s,x)=>s+x.price*x.qty,0);let sale={id:Date.now(),date:new Date().toISOString(),items,total};db.sales.push(sale);cart=[];save();renderCart();receipt(sale);alert('فرۆشتن بە سەرکەوتوویی تۆمار کرا.')}
-function receipt(s){let w=window.open('','_blank','width=420,height=650');if(!w){alert('تکایە ڕێگە بە پەنجەرەی نوێ بدە.');return}w.document.write(`<html lang="ckb" dir="rtl"><meta charset="utf-8"><title>وەسڵ</title><body style="font-family:Tahoma,Arial;padding:20px;text-align:center"><h2>${esc(db.shop)}</h2><p>وەسڵی فرۆشتن</p><small>${new Date(s.date).toLocaleString('ckb-IQ')}</small><hr>${s.items.map(x=>`<p style="text-align:right">${esc(x.name)} × ${x.qty}<span style="float:left">${money(x.price*x.qty)} د.ع</span></p>`).join('')}<hr><h3>کۆی گشتی: ${money(s.total)} د.ع</h3><p>سوپاس بۆ کڕینتان</p><button onclick="window.print()">چاپکردن</button></body></html>`);w.document.close()}
-function renderReports(){document.getElementById('allSales').textContent=money(db.sales.reduce((s,x)=>s+x.total,0))+' د.ع';document.getElementById('allCount').textContent=db.sales.length;document.getElementById('reportRows').innerHTML=db.sales.length?db.sales.slice().reverse().map(s=>`<tr><td>${s.id.toString().slice(-6)}</td><td>${new Date(s.date).toLocaleString('ckb-IQ')}</td><td>${s.items.map(x=>esc(x.name)+' × '+x.qty).join('، ')}</td><td>${money(s.total)} د.ع</td><td><button class="smallbtn gray" onclick="receiptById(${s.id})">وەسڵ</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">هیچ فرۆشتنێک نییە.</td></tr>'}
-function receiptById(id){let s=db.sales.find(x=>x.id===id);if(s)receipt(s)}
-function saveSettings(){db.shop=document.getElementById('shopName').value.trim()||'مارکێتی من';save();alert('ناوی فرۆشگا خەزن کرا.')}
-function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashery-man-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw 0;db=d;save();alert('پاشەکەوتەکە گەڕێندرایەوە.')}catch{alert('فایلی پاشەکەوت دروست نییە.')}};r.readAsText(f)}
-function wipe(){if(confirm('دڵنیایت؟ هەموو کاڵا و فرۆشتنەکان دەسڕێنەوە.')){db={products:[],sales:[],shop:'مارکێتی من'};cart=[];save();renderCart()}}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderAll();renderCart();
-</script>
-</body></html>
+:root{
+  --navy:#0f2942; --blue:#1769aa; --bg:#f1f5f9; --white:#fff;
+  --ink:#1e293b; --muted:#64748b; --green:#0f8a5f; --red:#dc2626;
+  --amber:#d97706; --line:#e2e8f0; --soft:#f8fafc; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;transition:.15s}
+button:hover{opacity:.92}
+button:active{transform:scale(.98)}
+.app{max-width:1280px;margin:auto;padding:12px}
+.top{background:linear-gradient(135deg,#0f2942,#1769aa);color:#fff;padding:16px 18px;border-radius:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0 0 3px}
+.top p{margin:0;color:#dbeafe;font-size:12px}
+.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;background:#ffffff22;padding:6px 11px;border-radius:30px;white-space:nowrap}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 10px;scrollbar-width:thin}
+.tabs button{background:#fff;color:var(--ink);border:1px solid var(--line);white-space:nowrap;padding:9px 13px;font-size:13px}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.page{display:none}
+.page.active{display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #0f294208}
+.panel h2{font-size:16px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:13px}
+.stat small{color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:19px;margin-top:6px;color:var(--navy)}
+.stat.green strong{color:var(--green)}
+.stat.red strong{color:var(--red)}
+.stat.amber strong{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.field{margin:8px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--ink)}
+.field input,.field select,.field textarea,.search{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field select:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa1a}
+.green{background:var(--green)}
+.amber{background:var(--amber)}
+.gray{background:#e2e8f0;color:var(--ink)}
+.danger{background:#fee2e2;color:var(--red)}
+.smallbtn{padding:6px 10px;font-size:12px;border-radius:8px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;margin-top:10px;max-height:460px;overflow:auto;padding-left:2px}
+.product{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px;background:var(--soft)}
+.product b{font-size:13px}
+.product span{font-size:11px;color:var(--muted)}
+.product button{width:100%;padding:7px;font-size:12px;margin-top:auto}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+.cartline:last-child{border:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{padding:3px 8px;font-size:13px}
+.total{font-size:19px;font-weight:800;margin:10px 0;color:var(--navy);display:flex;justify-content:space-between;background:#f1f5f9;padding:10px 12px;border-radius:10px}
+.tablewrap{overflow:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
+th{
