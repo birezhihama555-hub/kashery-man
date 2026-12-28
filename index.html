@@ -928,8 +928,106 @@ function renderPOS(){
     return `<div class="prod ${out?'out':ex?'exp':low?'low':''}">${thumbHTML(p.image,false)}<b>${esc(p.name)}</b><div class="price">${money(p.price)} د.ع</div><span class="muted">${ex?'⛔ بەسەرچوو':'کۆگا: '+p.qty}</span><button ${out?'disabled':''} onclick="addCart('${p.id}')">${out?'تەواوبووە':'＋ زیادکردن'}</button></div>`;
   }).join(''):'<div class="empty">کاڵایەک نەدۆزرایەوە.</div>';
 }
-document.getElementById('posSearch').addEventListener('input',renderPOS);
-document.getElementById('posSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const code=e.target.value.trim();if(!code)return;const p=db.products.find(x=>x.barcode===code);if(p&&p.qty>0){addCart(p.id);e.target.value='';renderPOS();toast(p.name+' زیادکرا')}else toast('بارکۆد نەدۆزرایەوە')}});
+
+// Continuous barcode scanning (+1 on each scan, USB/Bluetooth + Camera + Beep)
+let lastScanTime = 0;
+let lastScanCode = '';
+let lastScanAt = 0;
+
+function playScanBeep(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    const ctx=new AudioCtx();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=1046;
+    gain.gain.value=0.08;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime+0.09);
+  }catch{}
+}
+
+function tryAddBarcodeDirect(code, fromScanner = false, opts = {}){
+  const clean=String(code||'').trim();
+  if(!clean)return false;
+
+  const now=Date.now();
+  if(opts.debounceCamera && clean===lastScanCode && (now-lastScanAt)<1200){
+    return true;
+  }
+
+  const p=db.products.find(x=>String(x.barcode||'').trim().toLowerCase()===clean.toLowerCase());
+  if(!p){
+    if(fromScanner)toast('ئەم بارکۆدە لە کۆگادا نییە: '+clean);
+    return false;
+  }
+  if(p.qty<=0){
+    toast('کۆگای ئەم کاڵایە تەواوبووە: '+p.name);
+    return true;
+  }
+
+  const existing=cart.find(x=>x.id===p.id);
+  const nextQty=(existing?existing.qty:0)+1;
+  if(nextQty>p.qty){
+    toast('لە کۆگا زیاتر نییە: '+p.name);
+    return true;
+  }
+
+  lastScanCode=clean;
+  lastScanAt=now;
+
+  addCart(p.id);
+  renderCart();
+  const inp=document.getElementById('posSearch');
+  if(inp)inp.value='';
+  renderPOS();
+  playScanBeep();
+  toast('＋1 '+p.name+' (لە سەبەتە: '+nextQty+')');
+  return true;
+}
+
+const posSearchEl=document.getElementById('posSearch');
+posSearchEl.addEventListener('input',(e)=>{
+  const val=e.target.value.trim();
+  const now=Date.now();
+  const fastTyping=(now-lastScanTime)<60;
+  lastScanTime=now;
+  renderPOS();
+  if(fastTyping && val.length>=3){
+    const exact=db.products.find(x=>String(x.barcode||'').trim()===val);
+    if(exact)tryAddBarcodeDirect(val,true,{debounceCamera:false});
+  }
+});
+posSearchEl.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){
+    const code=e.target.value.trim();
+    if(!code)return;
+    e.preventDefault();
+    if(!tryAddBarcodeDirect(code,true,{debounceCamera:false}))renderPOS();
+  }
+});
+document.addEventListener('keydown',(e)=>{
+  const posActive=document.getElementById('pos')?.classList.contains('active');
+  const modalOpen=document.querySelector('.modal-bg.open, .print-overlay.open');
+  if(!posActive||modalOpen)return;
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+  if(!document._hwBuf)document._hwBuf={code:'',t:0};
+  const now=Date.now();
+  if(now-document._hwBuf.t>120)document._hwBuf.code='';
+  document._hwBuf.t=now;
+  if(e.key==='Enter'&&document._hwBuf.code.length>=3){
+    const scanned=document._hwBuf.code;
+    document._hwBuf.code='';
+    tryAddBarcodeDirect(scanned,true,{debounceCamera:false});
+  }else if(e.key.length===1){
+    document._hwBuf.code+=e.key;
+  }
+});
 
 function addCart(id){const p=db.products.find(x=>x.id===id);if(!p||p.qty<=0)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=p.qty){toast('بڕی کۆگا بەس نییە');return}item.qty++}else cart.push({id,qty:1});renderCart()}
 function chgCart(id,d){const item=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);if(!item||!p)return;item.qty+=d;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);else if(item.qty>p.qty){item.qty=p.qty;toast('زیاتر لە کۆگا ناکرێت')}renderCart()}
@@ -1198,7 +1296,22 @@ async function syncServer(dir){
   }catch(err){toast('هەڵەی Pull: '+err.message)}
 }
 
-function applyScannedCode(code){const clean=String(code||'').trim();if(!clean)return;document.getElementById(scanTarget).value=clean;closeScanner();toast('بارکۆد خوێندرایەوە: '+clean);if(scanTarget==='posSearch'){const p=db.products.find(x=>x.barcode===clean);if(p&&p.qty>0){addCart(p.id);document.getElementById('posSearch').value=''}renderPOS()}}
+function applyScannedCode(code){
+  const clean=String(code||'').trim();
+  if(!clean)return;
+  if(scanTarget==='posSearch'){
+    if(!tryAddBarcodeDirect(clean,true,{debounceCamera:true})){
+      closeScanner();
+      document.getElementById('posSearch').value=clean;
+      renderPOS();
+    }
+    return;
+  }
+  closeScanner();
+  const targetEl=document.getElementById(scanTarget);
+  if(targetEl)targetEl.value=clean;
+  toast('بارکۆد خوێندرایەوە: '+clean);
+}
 async function openScanner(targetId){scanTarget=targetId;document.getElementById('scanModal').classList.add('open');const video=document.getElementById('camVideo'),msg=document.getElementById('camMsg');try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});video.srcObject=scanStream;if('BarcodeDetector'in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','qr_code','upc_a']});msg.textContent='بارکۆد بخەرە بەردەم کامێرا...';scanTimer=setInterval(async()=>{try{const codes=await det.detect(video);if(codes.length)applyScannedCode(codes[0].rawValue)}catch{}},350)}else msg.textContent='وێنەی بارکۆد هەڵبژێرە یان USB/Bluetooth بەکاربهێنە.'}catch(e){msg.textContent='کێشەی کامێرا: '+e.message}}
 async function scanFromFile(e){const file=e.target.files[0];if(!file)return;if(!('BarcodeDetector'in window)){toast('پشتگیری خوێندنەوەی وێنە ناکات');return}try{const bitmap=await createImageBitmap(file),det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','qr_code','upc_a']}),codes=await det.detect(bitmap);if(codes.length)applyScannedCode(codes[0].rawValue);else toast('بارکۆد نەدۆزرایەوە')}catch{toast('هەڵە لە خوێندنەوە')}e.target.value=''}
 function closeScanner(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}document.getElementById('scanModal').classList.remove('open')}
