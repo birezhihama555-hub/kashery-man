@@ -256,7 +256,6 @@ tr:last-child td{border:0}
     </header>
 
     <main class="content">
-      <!-- DASHBOARD -->
       <section id="home" class="page active">
         <div class="card hero-banner">
           <div class="card-head">
@@ -289,7 +288,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- POS -->
       <section id="pos" class="page">
         <div class="pos-grid">
           <div class="card">
@@ -298,7 +296,7 @@ tr:last-child td{border:0}
               <button class="sm sky" onclick="openScanner('posSearch')">📷 سکەنی کامێرا</button>
             </div>
             <div class="row">
-              <input id="posSearch" class="search grow" placeholder="بارکۆد (USB/Bluetooth) بخوێنەوە یان ناو بنووسە..." autocomplete="off">
+              <input id="posSearch" class="search grow" placeholder="بارکۆد بنووسە یان سکەن بکە (بێ Enter)..." autocomplete="off">
               <select id="posCat" style="width:165px" onchange="renderPOS()"><option value="">هەموو جۆرەکان</option></select>
             </div>
             <div id="posGrid" class="prod-grid"></div>
@@ -338,7 +336,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- SHIFTS -->
       <section id="shifts" class="page">
         <div class="grid-2">
           <div class="card">
@@ -362,7 +359,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- RETURNS -->
       <section id="returns" class="page">
         <div class="card">
           <h2>↩ گەڕاندنەوەی کاڵا و پارەدانەوە بۆ کڕیار</h2>
@@ -383,7 +379,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- STOCK -->
       <section id="stock" class="page">
         <div class="card">
           <div class="card-head">
@@ -430,7 +425,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- LABELS -->
       <section id="labels" class="page">
         <div class="card">
           <h2>🏷 دروستکردن و چاپکردنی لیبڵی بارکۆد و نرخ</h2>
@@ -445,7 +439,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- PURCHASES -->
       <section id="purchases" class="page">
         <div class="card">
           <h2>🚚 کڕین و زیادکردنی کاڵا بۆ کۆگا</h2>
@@ -468,7 +461,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- PARTIES -->
       <section id="parties" class="page">
         <div class="grid-2">
           <div class="card">
@@ -513,7 +505,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- EXPENSES -->
       <section id="expenses" class="page">
         <div class="card">
           <h2>💸 تۆمارکردنی خەرجی</h2>
@@ -530,7 +521,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- REPORTS -->
       <section id="reports" class="page">
         <div class="card">
           <div class="card-head">
@@ -558,7 +548,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- OFFLINE AI & CLEAR BOUNDARY -->
       <section id="ai" class="page">
         <div class="grid-2">
           <div class="card">
@@ -583,7 +572,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- AUDIT -->
       <section id="audit" class="page">
         <div class="card">
           <div class="card-head"><h2>📜 مێژووی هەموو گۆڕانکارییەکان</h2><button class="sm gray" onclick="exportCSV('audit')">Excel (CSV)</button></div>
@@ -591,7 +579,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- STAFF -->
       <section id="staff" class="page">
         <div class="card">
           <h2>🧑‍💼 زیادکردنی کارمەند و کاشێر</h2>
@@ -608,7 +595,6 @@ tr:last-child td{border:0}
         </div>
       </section>
 
-      <!-- SETTINGS & SYNC -->
       <section id="settings" class="page">
         <div class="grid-2">
           <div class="card">
@@ -655,7 +641,6 @@ tr:last-child td{border:0}
   </div>
 </div>
 
-<!-- Print / Export / Share Overlay -->
 <div class="print-overlay" id="printOverlay">
   <div class="print-toolbar">
     <div class="actions" style="width:auto">
@@ -670,7 +655,6 @@ tr:last-child td{border:0}
   <div class="print-body" id="printBody"></div>
 </div>
 
-<!-- Camera Scanner Modal -->
 <div class="modal-bg" id="scanModal">
   <div class="modal">
     <h2>📷 سکەنی بارکۆد بە کامێرا</h2>
@@ -681,7 +665,6 @@ tr:last-child td{border:0}
   </div>
 </div>
 
-<!-- Login Modal -->
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <h2>🔐 چوونەژوورەوەی پارێزراو</h2>
@@ -929,10 +912,9 @@ function renderPOS(){
   }).join(''):'<div class="empty">کاڵایەک نەدۆزرایەوە.</div>';
 }
 
-// Continuous barcode scanning (+1 on each scan, USB/Bluetooth + Camera + Beep)
-let lastScanTime = 0;
 let lastScanCode = '';
 let lastScanAt = 0;
+let posScanTimer = null;
 
 function playScanBeep(){
   try{
@@ -993,40 +975,15 @@ function tryAddBarcodeDirect(code, fromScanner = false, opts = {}){
 const posSearchEl=document.getElementById('posSearch');
 posSearchEl.addEventListener('input',(e)=>{
   const val=e.target.value.trim();
-  const now=Date.now();
-  const fastTyping=(now-lastScanTime)<60;
-  lastScanTime=now;
   renderPOS();
-  if(fastTyping && val.length>=3){
-    const exact=db.products.find(x=>String(x.barcode||'').trim()===val);
-    if(exact)tryAddBarcodeDirect(val,true,{debounceCamera:false});
-  }
+  clearTimeout(posScanTimer);
+  if(!val)return;
+  const exact=db.products.find(x=>String(x.barcode||'').trim().toLowerCase()===val.toLowerCase());
+  if(!exact)return;
+  posScanTimer=setTimeout(()=>tryAddBarcodeDirect(val,true,{debounceCamera:true}),120);
 });
 posSearchEl.addEventListener('keydown',(e)=>{
-  if(e.key==='Enter'){
-    const code=e.target.value.trim();
-    if(!code)return;
-    e.preventDefault();
-    if(!tryAddBarcodeDirect(code,true,{debounceCamera:false}))renderPOS();
-  }
-});
-document.addEventListener('keydown',(e)=>{
-  const posActive=document.getElementById('pos')?.classList.contains('active');
-  const modalOpen=document.querySelector('.modal-bg.open, .print-overlay.open');
-  if(!posActive||modalOpen)return;
-  const tag=document.activeElement?.tagName;
-  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
-  if(!document._hwBuf)document._hwBuf={code:'',t:0};
-  const now=Date.now();
-  if(now-document._hwBuf.t>120)document._hwBuf.code='';
-  document._hwBuf.t=now;
-  if(e.key==='Enter'&&document._hwBuf.code.length>=3){
-    const scanned=document._hwBuf.code;
-    document._hwBuf.code='';
-    tryAddBarcodeDirect(scanned,true,{debounceCamera:false});
-  }else if(e.key.length===1){
-    document._hwBuf.code+=e.key;
-  }
+  if(e.key==='Enter')e.preventDefault();
 });
 
 function addCart(id){const p=db.products.find(x=>x.id===id);if(!p||p.qty<=0)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=p.qty){toast('بڕی کۆگا بەس نییە');return}item.qty++}else cart.push({id,qty:1});renderCart()}
